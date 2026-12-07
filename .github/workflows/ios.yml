@@ -2,17 +2,44 @@ name: iOS → TestFlight
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     tags: ['v*']
 
+permissions:
+  contents: read
+
 jobs:
+  verify-ios:
+    if: github.event_name == 'pull_request'
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx expo prebuild --platform ios --clean
+      - name: Compile app and widget (no signing)
+        run: |
+          set -o pipefail
+          xcodebuild build -workspace ios/Clawd.xcworkspace -scheme Clawd \
+            -configuration Release -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
+
   testflight:
+    if: github.event_name != 'pull_request'
     runs-on: macos-15
     timeout-minutes: 60
     env:
       BUNDLE_ID: com.byskybrisem.clawd
       WIDGET_BUNDLE_ID: com.byskybrisem.clawd.ClawdWidgets
       KEYCHAIN_PW: ${{ github.run_id }}-ci
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
     steps:
       - uses: actions/checkout@v4
 
@@ -21,8 +48,8 @@ jobs:
           node-version: 22
           cache: npm
 
-      - run: npm install
-      - run: npx expo install --fix
+      - run: npm ci
+      - run: npm run typecheck
       - run: npx expo prebuild --platform ios --clean
 
       - name: Import signing certificate + provisioning profiles
@@ -32,21 +59,50 @@ jobs:
           APP_PROFILE_BASE64: ${{ secrets.IOS_APP_PROFILE_BASE64 }}
           WIDGET_PROFILE_BASE64: ${{ secrets.IOS_WIDGET_PROFILE_BASE64 }}
         run: |
+          set -euo pipefail
+          for var in APPLE_TEAM_ID CERT_P12_BASE64 CERT_PASSWORD APP_PROFILE_BASE64 WIDGET_PROFILE_BASE64; do
+            if [[ -z "${!var}" ]]; then echo "::error::$var is missing"; exit 1; fi
+          done
           security create-keychain -p "$KEYCHAIN_PW" build.keychain
           security set-keychain-settings -lut 21600 build.keychain
           security unlock-keychain -p "$KEYCHAIN_PW" build.keychain
           security list-keychains -d user -s build.keychain login.keychain
-          echo "$CERT_P12_BASE64" | base64 --decode > cert.p12
-          security import cert.p12 -k build.keychain -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          echo "$CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/clawd-distribution.p12"
+          security import "$RUNNER_TEMP/clawd-distribution.p12" -k build.keychain -P "$CERT_PASSWORD" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PW" build.keychain
-          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
           for var in APP_PROFILE_BASE64 WIDGET_PROFILE_BASE64; do
             echo "${!var}" | base64 --decode > "$RUNNER_TEMP/$var.mobileprovision"
             uuid=$(/usr/libexec/PlistBuddy -c 'Print UUID' /dev/stdin <<< "$(security cms -D -i "$RUNNER_TEMP/$var.mobileprovision")")
             cp "$RUNNER_TEMP/$var.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$uuid.mobileprovision"
+            cp "$RUNNER_TEMP/$var.mobileprovision" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$uuid.mobileprovision"
             name=$(/usr/libexec/PlistBuddy -c 'Print Name' /dev/stdin <<< "$(security cms -D -i "$RUNNER_TEMP/$var.mobileprovision")")
             echo "${var%_BASE64}_NAME=$name" >> "$GITHUB_ENV"
           done
+
+      - name: Assign app and widget profiles before archive
+        run: |
+          ruby -rxcodeproj <<'RUBY'
+          project = Xcodeproj::Project.open('ios/Clawd.xcodeproj')
+          expected = {
+            'Clawd' => ['BUNDLE_ID', 'APP_PROFILE_NAME'],
+            'ClawdWidgets' => ['WIDGET_BUNDLE_ID', 'WIDGET_PROFILE_NAME']
+          }
+          expected.each do |name, (bundle_var, profile_var)|
+            target = project.targets.find { |candidate| candidate.name == name }
+            abort "Missing signing target: #{name}" unless target
+            release = target.build_configurations.find { |config| config.name == 'Release' }
+            abort "Missing Release configuration: #{name}" unless release
+            abort "Incorrect bundle ID for #{name}" unless release.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] == ENV.fetch(bundle_var)
+            release.build_settings.merge!(
+              'CODE_SIGN_STYLE' => 'Manual',
+              'CODE_SIGN_IDENTITY' => 'Apple Distribution',
+              'DEVELOPMENT_TEAM' => ENV.fetch('APPLE_TEAM_ID'),
+              'PROVISIONING_PROFILE_SPECIFIER' => ENV.fetch(profile_var)
+            )
+          end
+          project.save
+          RUBY
 
       - name: Archive
         working-directory: ios
@@ -55,12 +111,7 @@ jobs:
             -workspace Clawd.xcworkspace -scheme Clawd \
             -configuration Release -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Clawd.xcarchive" \
-            -allowProvisioningUpdates=NO \
-            CODE_SIGN_STYLE=Manual \
-            DEVELOPMENT_TEAM=${{ secrets.APPLE_TEAM_ID }} \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
             CURRENT_PROJECT_VERSION=${{ github.run_number }}
-        # Not: Manual signing tüm hedeflere uygulanır; profil adları export'ta eşlenir.
 
       - name: Export IPA
         run: |

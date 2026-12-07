@@ -13,7 +13,7 @@ Live Activity'de geri sayım gösterilir.
 - `.github/workflows/ios.yml` – macOS runner, TestFlight yükleme
 
 ## Çalıştırma
-Live Activity Expo Go'da çalışmaz; development build gerekir (Mac + Xcode, iOS 16.2+ cihaz).
+Live Activity Expo Go'da çalışmaz; development build gerekir (Mac + Xcode, iOS 16.4+ cihaz).
 
 ```sh
 npm install
