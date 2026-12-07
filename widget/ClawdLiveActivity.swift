@@ -2,7 +2,7 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
-private func tint(_ state: String) -> Color {
+private func clawdStatusColor(_ state: String) -> Color {
   switch state {
   case "working":  return Color(red: 0.85, green: 0.47, blue: 0.34)  // Claude turuncusu
   case "missed":   return .pink
@@ -38,7 +38,7 @@ struct ClawdLiveActivity: Widget {
         DynamicIslandExpandedRegion(.trailing) {
           ResetTimer(date: s.resetDate)
             .font(.title3.weight(.semibold))
-            .foregroundColor(tint(s.state))
+            .foregroundColor(clawdStatusColor(s.state))
             .frame(maxWidth: 90, alignment: .trailing)
         }
         DynamicIslandExpandedRegion(.center) {
@@ -47,7 +47,7 @@ struct ClawdLiveActivity: Widget {
         DynamicIslandExpandedRegion(.bottom) {
           Text(s.label)
             .font(.headline)
-            .foregroundColor(tint(s.state))
+            .foregroundColor(clawdStatusColor(s.state))
         }
       } compactLeading: {
         Text(s.emoji)
@@ -56,14 +56,14 @@ struct ClawdLiveActivity: Widget {
           Text(timerInterval: Date()...d, countsDown: true)
             .monospacedDigit()
             .frame(width: 44)
-            .foregroundColor(tint(s.state))
+            .foregroundColor(clawdStatusColor(s.state))
         } else {
-          Text(s.label).font(.caption2).foregroundColor(tint(s.state))
+          Text(s.label).font(.caption2).foregroundColor(clawdStatusColor(s.state))
         }
       } minimal: {
         Text(s.emoji)
       }
-      .keylineTint(tint(s.state))
+      .keylineTint(clawdStatusColor(s.state))
     }
   }
 }
@@ -77,7 +77,7 @@ private struct LockScreenView: View {
         Text("Clawd").font(.caption).foregroundColor(.secondary)
         Text(state.label)
           .font(.title2.weight(.bold))
-          .foregroundColor(tint(state.state))
+          .foregroundColor(clawdStatusColor(state.state))
       }
       Spacer()
       if state.resetDate != nil {
