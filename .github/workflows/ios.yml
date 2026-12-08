@@ -49,6 +49,9 @@ jobs:
       BUNDLE_ID: com.byskybrisem.clawd
       WIDGET_BUNDLE_ID: com.byskybrisem.clawd.ClawdWidgets
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      # Relay adresi ve uygulama anahtarı JS paketine derleme anında gömülür (repoda yok).
+      EXPO_PUBLIC_CLAWD_RELAY_URL: ${{ secrets.CLAWD_RELAY_URL }}
+      EXPO_PUBLIC_CLAWD_APP_KEY: ${{ secrets.CLAWD_APP_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -65,7 +68,6 @@ jobs:
 
       - run: npm ci
       - run: npm run typecheck
-      - run: npx expo prebuild --platform ios --clean
 
       - name: Import signing certificate + provisioning profiles
         env:
@@ -97,6 +99,15 @@ jobs:
             name=$(/usr/libexec/PlistBuddy -c 'Print Name' /dev/stdin <<< "$(security cms -D -i "$RUNNER_TEMP/$var.mobileprovision")")
             echo "${var%_BASE64}_NAME=$name" >> "$GITHUB_ENV"
           done
+          # Uygulama profili Push Notifications içeriyorsa aps-environment yetkisini aç (app.config.js).
+          if security cms -D -i "$RUNNER_TEMP/APP_PROFILE_BASE64.mobileprovision" | plutil -extract Entitlements.aps-environment raw - >/dev/null 2>&1; then
+            echo "CLAWD_PUSH=1" >> "$GITHUB_ENV"; echo "Push: profil destekliyor"
+          else
+            echo "::warning::Uygulama profilinde Push Notifications yok; Live Activity yalnızca uygulama açıkken güncellenir."
+          fi
+          [[ -n "${EXPO_PUBLIC_CLAWD_RELAY_URL}" && -n "${EXPO_PUBLIC_CLAWD_APP_KEY}" ]] || echo "::warning::CLAWD_RELAY_URL / CLAWD_APP_KEY yok; uygulama relay'siz derleniyor."
+
+      - run: npx expo prebuild --platform ios --clean
 
       - name: Set unique build number
         run: |

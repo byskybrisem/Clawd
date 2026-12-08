@@ -10,3 +10,8 @@ blender-files/
 renders/
 *.blend
 *.blend1
+.dev.vars
+relay/node_modules/
+relay/dist/
+relay/.wrangler/
+!art/blend/*.blend

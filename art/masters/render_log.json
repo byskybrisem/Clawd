@@ -1,0 +1,156 @@
+{
+ "clawd-missed-00.png": {
+  "bytes": 1998478,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 503.8,
+  "size": 1080
+ },
+ "clawd-question-00.png": {
+  "bytes": 1752824,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 447.9,
+  "size": 1080
+ },
+ "clawd-sad-00.png": {
+  "bytes": 1881476,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 512.1,
+  "size": 1080
+ },
+ "clawd-sleeping-00.png": {
+  "bytes": 1520041,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 389.0,
+  "size": 1080
+ },
+ "clawd-waiting-00.png": {
+  "bytes": 1516553,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 375.7,
+  "size": 1080
+ },
+ "clawd-waiting-01.png": {
+  "bytes": 1514862,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 390.4,
+  "size": 1080
+ },
+ "clawd-waiting-02.png": {
+  "bytes": 1509118,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 390.8,
+  "size": 1080
+ },
+ "clawd-waiting-03.png": {
+  "bytes": 1499329,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 382.7,
+  "size": 1080
+ },
+ "clawd-waiting-04.png": {
+  "bytes": 1496510,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 392.3,
+  "size": 1080
+ },
+ "clawd-waiting-05.png": {
+  "bytes": 1504763,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 400.9,
+  "size": 1080
+ },
+ "clawd-waiting-06.png": {
+  "bytes": 1516025,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 381.7,
+  "size": 1080
+ },
+ "clawd-waiting-07.png": {
+  "bytes": 1520699,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 402.0,
+  "size": 1080
+ },
+ "clawd-working-00.png": {
+  "bytes": 1592882,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 365.9,
+  "size": 1080
+ },
+ "clawd-working-01.png": {
+  "bytes": 1557759,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 385.9,
+  "size": 1080
+ },
+ "clawd-working-02.png": {
+  "bytes": 1533014,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 387.7,
+  "size": 1080
+ },
+ "clawd-working-03.png": {
+  "bytes": 1655428,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 362.4,
+  "size": 1080
+ },
+ "clawd-working-04.png": {
+  "bytes": 1581738,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 367.5,
+  "size": 1080
+ },
+ "clawd-working-05.png": {
+  "bytes": 1538391,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 353.1,
+  "size": 1080
+ },
+ "clawd-working-06.png": {
+  "bytes": 1607014,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 376.8,
+  "size": 1080
+ },
+ "clawd-working-07.png": {
+  "bytes": 1649003,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 384.2,
+  "size": 1080
+ },
+ "clawd-working-08.png": {
+  "bytes": 1550674,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 378.9,
+  "size": 1080
+ },
+ "clawd-working-09.png": {
+  "bytes": 1582251,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 370.5,
+  "size": 1080
+ }
+}
