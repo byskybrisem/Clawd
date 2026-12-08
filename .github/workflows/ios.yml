@@ -161,5 +161,10 @@ jobs:
           if ! head -n1 ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8 | grep -q -- '-----BEGIN PRIVATE KEY-----'; then
             echo "::error::ASC_KEY_P8_BASE64 geçerli bir .p8 anahtarına çözülmüyor (base64 -i AuthKey_XXXX.p8 çıktısı olmalı)"; exit 1
           fi
-          xcrun altool --upload-app --type ios -f "$RUNNER_TEMP"/out/*.ipa \
-            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          # Apple geçici 429 (too many requests) dönebilir; azalan hızla 3 kez dene
+          for attempt in 1 2 3; do
+            if xcrun altool --upload-app --type ios -f "$RUNNER_TEMP"/out/*.ipa \
+                 --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"; then exit 0; fi
+            echo "Yükleme denemesi $attempt başarısız"; sleep $((attempt * 90))
+          done
+          exit 1
