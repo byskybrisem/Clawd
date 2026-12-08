@@ -18,7 +18,7 @@ SRC = "widget/Assets.xcassets/clawd-working-mini.imageset/clawd-working-mini@3x.
 OUT = "widget/ClawdWalk.ttf"
 PPEM = 96            # strike: 1 em = 96 px
 W, H = 120, 96       # glif görüntüsü (px) => 1.25 em x 1 em
-SCALE = 0.62         # Clawd bu oranda küçülür, kenar boyunca yürüyecek yer kalır
+SCALE = 0.58         # Clawd bu oranda küçülür, kenar boyunca yürüyecek yer kalır
 N = 10
 
 src = Image.open(SRC).convert("RGBA")
@@ -27,18 +27,26 @@ sw, sh = round(src.width * SCALE), round(src.height * SCALE)
 src = src.resize((sw, sh), Image.LANCZOS)
 
 
+ROAD_Y = H - 9       # yol çizgisinin üst kenarı
+PERIOD, SHIFT = 50, 10  # yol çizgisi: 50 px'lik şerit, her karede 10 px kayar (5 karede başa döner)
+
+
 def frame(i):
-    # 0-4: sağa, 5-9: sola (yansıtılmış); her karede adım sekmesi + yürüme yönüne eğim
-    right = i < 5
-    t = (i if right else 9 - i) / 4.0                       # 0..1
-    x = -22 + 44 * t
-    bob = 0 if i % 2 == 0 else 4
-    tilt = (-6 if right else 6) + (3 if i % 2 else -3)
-    spr = src if right else src.transpose(Image.FLIP_LEFT_RIGHT)
-    spr = spr.rotate(tilt, resample=Image.BICUBIC, expand=True)
+    # Clawd yolun ortasında yürür (adım sekmesi + öne eğim); yolun kesikli çizgisi geriye kayar => ileri gidiyormuş hissi.
+    # 10 kare = yolun 2 tam döngüsü, başa sararken sıçrama olmaz.
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    px = round(W / 2 + x - spr.width / 2)
-    py = H - spr.height - 4 - bob
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((2, ROAD_Y, W - 3, ROAD_Y + 4), radius=2, fill=(70, 70, 76, 255))
+    off = -(i * SHIFT) % PERIOD
+    for x0 in range(off - PERIOD, W + PERIOD, PERIOD):
+        a0, a1 = max(x0, 4), min(x0 + 26, W - 4)
+        if a1 > a0:
+            d.rounded_rectangle((a0, ROAD_Y + 1, a1, ROAD_Y + 3), radius=1, fill=(150, 150, 158, 255))
+    step = i % 2
+    spr = src.rotate(-6 + (3 if step else -3), resample=Image.BICUBIC, expand=True)
+    px = round(W / 2 - spr.width / 2)
+    py = ROAD_Y - spr.height + 8 - (4 if step else 0)
     im.alpha_composite(spr, (px, py))
     return im
 
