@@ -50,7 +50,8 @@ def main():
     req = urllib.request.Request(
         url.rstrip("/") + "/hook",
         data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json", "Authorization": "Bearer " + key},
+        headers={"Content-Type": "application/json", "Authorization": "Bearer " + key,
+                 "User-Agent": "clawd-hook/1.0"},  # Cloudflare varsayılan Python imzasını engeller (1010)
         method="POST",
     )
     try:
