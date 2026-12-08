@@ -13,8 +13,10 @@ Durum elle seçilmez: Claude Code hook'ları → relay (Cloudflare Worker) → A
 | **Soru var** | izin isteği (`PermissionRequest`, `permission_prompt`) ya da `elicitation_dialog` |
 
 ## Limitler ve gösterim
-- **5 saatlik pencere**: ilk etkinlikle başlar, 5 saat sayar; süresi dolduktan sonraki ilk etkinlik yenisini açar.
-- **Haftalık limit**: bitiş tarih-saati bir kez girilir (GG.AA.YYYY SS:DD); geçince haftaya kendiliğinden kayar. 5 saatlikten bağımsızdır.
+- **5 saatlik pencere**: yalnızca Claude Code'daki ilk etkinlikle (hook → relay) başlar, 5 saat sayar; süresi dolduktan
+  sonraki ilk etkinlik yenisini açar. Uygulamadan elle başlatılamaz.
+- **Haftalık limit**: bitiş tarih-saati girilir (GG.AA.YYYY SS:DD) ve sayaç tam bu ana kadar sayar; değer değiştirilmez.
+  Tarih geçince uygulama uyarır, yeni bitişi girersin. 5 saatlikten bağımsızdır.
 - **Gösterim modu**: Otomatik (önerilen) / Sadece 5 sa / Sadece haftalık. Otomatikte 5 saatlik aktifken gösterilir;
   haftalık yalnızca kalan süre eşiğin (varsayılan 24 sa, ayarlanabilir) altındayken görünür. İkisi de gerekiyorsa
   5 saatlik compact'ta, haftalık expanded'da.

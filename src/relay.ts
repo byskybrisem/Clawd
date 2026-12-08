@@ -39,7 +39,6 @@ export async function register(body: {
   weekEnd: number | null;
   mode: string;
   weekThresholdH: number;
-  fiveStart: number | null;
 }): Promise<boolean> {
   if (!relayConfigured()) return false;
   await call('/app/register', { method: 'POST', body: JSON.stringify(body) });

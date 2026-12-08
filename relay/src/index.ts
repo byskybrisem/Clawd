@@ -2,7 +2,7 @@
 // APNs üzerinden günceller (uygulama kapalıyken de). Tek kullanıcılık: tek Durable Object.
 //
 //   POST /hook          Authorization: Bearer HOOK_KEY   {event, notification_type?, error?}
-//   POST /app/register  Authorization: Bearer APP_KEY    {activityToken?, pushToStartToken?, weekEnd?, mode?, weekThresholdH?, fiveStart?}
+//   POST /app/register  Authorization: Bearer APP_KEY    {activityToken?, pushToStartToken?, weekEnd?, mode?, weekThresholdH?}
 //   GET  /app/state     Authorization: Bearer APP_KEY    -> {state, fiveStart, at, push}
 //   GET  /health
 import { DurableObject } from 'cloudflare:workers';
@@ -32,7 +32,6 @@ const S = 1000;
 const MIN = 60 * S;
 const HOUR = 60 * MIN;
 const FIVE_H = 5 * HOUR;
-const WEEK = 7 * 24 * HOUR;
 // Zaman eşikleri
 const LONG_TOOL = 90 * S; // tek araç bu kadar sürerse "uzun iş": Bekliyor (uyuklama)
 const QUIET_WORK = 10 * MIN; // çalışırken hiç olay gelmezse Bekliyor
@@ -227,9 +226,7 @@ export class ClawdState extends DurableObject<Env> {
     if (b.mode === 'auto' || b.mode === 'five' || b.mode === 'week') d.mode = b.mode;
     const th = num(b.weekThresholdH);
     if (th && th > 0 && th <= 24 * 7) d.weekThresholdH = th;
-    const fs = num(b.fiveStart);
-    // Uygulamadaki "pencere şimdi başladı" düğmesi: daha yeni bir başlangıç kabul edilir.
-    if (fs && fs <= now + MIN && (d.fiveStart === null || fs > d.fiveStart)) d.fiveStart = fs;
+    // 5 saatlik pencere yalnızca Claude Code hook etkinliğiyle başlar (uygulamadan kabul edilmez).
     await this.settle(now);
     return this.snapshot();
   }
@@ -258,9 +255,6 @@ export class ClawdState extends DurableObject<Env> {
   // Zamanla değişen geçişleri uygula, gerekirse push gönder, sonraki alarmı kur.
   private async settle(now: number) {
     const d = await this.load();
-    if (d.weekEnd !== null && d.weekEnd <= now) {
-      d.weekEnd += Math.ceil((now - d.weekEnd + 1) / WEEK) * WEEK;
-    }
     if (d.state === 'working') {
       if (d.toolAt !== null && now - d.toolAt >= LONG_TOOL) this.setState(d, 'waiting', now);
       else if (d.toolAt === null && now - d.lastActivity >= QUIET_WORK) this.setState(d, 'waiting', now);
