@@ -157,5 +157,9 @@ jobs:
         run: |
           mkdir -p ~/.appstoreconnect/private_keys
           echo "$ASC_KEY_P8_BASE64" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          # İçeriği yazdırmadan biçim kontrolü (yanlış kodlanmış secret'ı erken yakala)
+          if ! head -n1 ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8 | grep -q -- '-----BEGIN PRIVATE KEY-----'; then
+            echo "::error::ASC_KEY_P8_BASE64 geçerli bir .p8 anahtarına çözülmüyor (base64 -i AuthKey_XXXX.p8 çıktısı olmalı)"; exit 1
+          fi
           xcrun altool --upload-app --type ios -f "$RUNNER_TEMP"/out/*.ipa \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
