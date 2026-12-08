@@ -43,6 +43,13 @@ def save_opt(im, path):
 
 
 def bbox(m):
+    # dağınık pikselleri ele: yalnızca yeterince dolu satır/sütunlar
+    rows, cols = m.sum(axis=1), m.sum(axis=0)
+    ys, xs = np.nonzero(rows >= 3)[0], np.nonzero(cols >= 3)[0]
+    return xs.min(), ys.min(), xs.max(), ys.max()
+
+
+def _unused(m):
     ys, xs = np.nonzero(m)
     return xs.min(), ys.min(), xs.max(), ys.max()
 
@@ -51,12 +58,32 @@ def clawd_mask(im):
     """Clawd'ın turuncu gövdesi (balon/zz/kalp/gölge hariç)."""
     arr = np.asarray(im).astype(int)
     r, g, b, al = arr[..., 0], arr[..., 1], arr[..., 2], arr[..., 3]
-    return (al > 200) & (r > 90) & (r > g + 35) & (g > b) & ((r - b) > 50)
+    # Clawd turuncusu: g/r ~0.5-0.65, b/r ~0.35-0.5 (kırmızı yazı ve kehribar ! dışarıda kalır)
+    rr = np.maximum(r, 1)
+    return (al > 200) & (r > 90) & (g > 0.42 * rr) & (g < 0.72 * rr) & (b > 0.26 * rr) & (b < 0.6 * rr)
 
 
 def content_mask(im):
     """Clawd + balon/simge (yumuşak gölge hariç)."""
     return np.asarray(im)[..., 3] > 160
+
+
+def only_clawd(im):
+    """Balon / zz gibi başın üstündeki her şeyi sil (compact/minimal için yalnız Clawd)."""
+    # Gövde, turuncu içeren en uzun kesintisiz satır dizisidir (yazı/kalp kenarları kısa diziler).
+    on = clawd_mask(im).sum(axis=1) >= im.size[0] * 0.03
+    best, start, top = 0, None, 0
+    for y, v in enumerate(list(on) + [False]):
+        if v and start is None:
+            start = y
+        elif not v and start is not None:
+            if y - start > best:
+                best, top = y - start, start
+            start = None
+    cut = max(0, top - int(im.size[1] * 0.012))
+    arr = np.array(im)
+    arr[:cut, :, 3] = 0
+    return Image.fromarray(arr, "RGBA")
 
 
 def union_square(boxes, im_size, pad):
@@ -85,7 +112,7 @@ shutil.rmtree("assets/clawd", ignore_errors=True)
 firsts = {s: load(by_state[s][0]) for s in STATES}
 W = firsts[STATES[0]].size[0]
 FULL_BOX = union_square([bbox(content_mask(im)) for im in firsts.values()], W, 1.06)
-MINI_BOX = union_square([bbox(clawd_mask(im)) for im in firsts.values()], W, 1.08)
+MINI_BOX = union_square([bbox(clawd_mask(only_clawd(im))) for im in firsts.values()], W, 1.08)
 total = 0
 for s in STATES:
     for p in by_state[s]:
@@ -96,7 +123,7 @@ for s in STATES:
     first = firsts[s]
     for suffix, img, size in (
         ("", first.crop(FULL_BOX), a.widget_size),
-        ("-mini", first.crop(MINI_BOX), a.mini_size),
+        ("-mini", only_clawd(first).crop(MINI_BOX), a.mini_size),
     ):
         d = "widget/Assets.xcassets/clawd-%s%s.imageset" % (s, suffix)
         shutil.rmtree(d, ignore_errors=True)

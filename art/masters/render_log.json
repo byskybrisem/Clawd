@@ -1,9 +1,9 @@
 {
  "clawd-missed-00.png": {
-  "bytes": 1893231,
+  "bytes": 1998478,
   "noise_threshold": 0.004,
   "samples_max": 512,
-  "seconds": 477.4,
+  "seconds": 503.8,
   "size": 1080
  },
  "clawd-question-00.png": {
@@ -14,10 +14,10 @@
   "size": 1080
  },
  "clawd-sad-00.png": {
-  "bytes": 1754122,
+  "bytes": 1881476,
   "noise_threshold": 0.004,
   "samples_max": 512,
-  "seconds": 482.9,
+  "seconds": 512.1,
   "size": 1080
  },
  "clawd-sleeping-00.png": {
