@@ -68,7 +68,8 @@ struct ClawdCompactImage: View {
   var body: some View {
     let p = pose
     let c = clawdStatusColor(state)
-    ClawdImage(state: state, mini: true, size: size)
+    // bekleyen (sayaçsız) durumda özleyen, masum yüzlü kare
+    ClawdImage(state: state == "waiting" ? "missed" : state, mini: true, size: size)
       .scaleEffect(p.scale)
       .rotationEffect(.degrees(p.tilt))
       .offset(y: p.dy)
