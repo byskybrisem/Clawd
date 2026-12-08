@@ -12,5 +12,12 @@
   "samples_max": 512,
   "seconds": 385.9,
   "size": 1080
+ },
+ "clawd-working-02.png": {
+  "bytes": 1533014,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 387.7,
+  "size": 1080
  }
 }
