@@ -33,3 +33,49 @@ struct ClawdImage: View {
       .frame(width: size, height: size)
   }
 }
+
+/// Dinamik ada compact için kısa durum kelimesi (kısa tutuldu; adada kesilmesin diye).
+func clawdShortWord(_ state: String) -> String {
+  switch state {
+  case "working":  return "Çalışıyor"
+  case "waiting":  return "Bekliyor"
+  case "sleeping": return "Uyuyor"
+  case "missed":   return "Özledi"
+  case "sad":      return "Sorun"
+  case "question": return "Soru var"
+  default:         return "Clawd"
+  }
+}
+
+/// Compact'ta Clawd: ada yüksekliğini (~37 pt) dolduran boyut, duruma göre renk parlaması ve poz.
+/// Live Activity içinde sürekli animasyon çalışmaz; hareket durumlar arası geçişte (spring) ve duruma özgü pozda.
+struct ClawdCompactImage: View {
+  let state: String
+  var size: CGFloat = 34
+
+  private var pose: (tilt: Double, dy: CGFloat, scale: CGFloat, glow: CGFloat, opacity: Double) {
+    switch state {
+    case "working":  return (-8, -1.5, 1.06, 6, 1.0)   // öne eğik, zıplamış, güçlü parlama
+    case "waiting":  return (4, 0, 1.0, 3, 0.95)
+    case "sleeping": return (12, 2, 0.94, 2, 0.8)      // yan yatmış, sönük
+    case "missed":   return (-4, 0, 1.02, 4, 1.0)
+    case "sad":      return (0, 2.5, 0.96, 3, 0.85)    // çökmüş
+    case "question": return (-14, -1, 1.04, 6, 1.0)    // yana dönük, dikkat çekici
+    default:         return (0, 0, 1.0, 3, 1.0)
+    }
+  }
+
+  var body: some View {
+    let p = pose
+    let c = clawdStatusColor(state)
+    ClawdImage(state: state, mini: true, size: size)
+      .scaleEffect(p.scale)
+      .rotationEffect(.degrees(p.tilt))
+      .offset(y: p.dy)
+      .opacity(p.opacity)
+      .shadow(color: c.opacity(0.9), radius: p.glow)
+      .id(state)
+      .transition(.scale(scale: 0.6).combined(with: .opacity))
+      .animation(.spring(response: 0.4, dampingFraction: 0.55), value: state)
+  }
+}

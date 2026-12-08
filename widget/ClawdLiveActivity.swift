@@ -65,15 +65,20 @@ struct ClawdLiveActivity: Widget {
           }
         }
       } compactLeading: {
-        ClawdImage(state: s.state, mini: true, size: 24)
+        ClawdCompactImage(state: s.state, size: 34)
       } compactTrailing: {
-        if let c = timers.compact {
+        // Tek bilgi: çalışırken sayaç, aksi halde kısa durum kelimesi.
+        if s.state == "working", let c = timers.compact {
           Countdown(end: c.end)
             .font(.caption.weight(.semibold))
             .foregroundColor(color)
-            .frame(width: 56)
+            .frame(width: 56, alignment: .trailing)
         } else {
-          Text(s.label).font(.caption2).foregroundColor(color).lineLimit(1).minimumScaleFactor(0.6).frame(width: 56)
+          Text(clawdShortWord(s.state))
+            .font(.caption2.weight(.semibold))
+            .foregroundColor(color)
+            .lineLimit(1)
+            .fixedSize()
         }
       } minimal: {
         ClawdImage(state: s.state, mini: true, size: 22)
