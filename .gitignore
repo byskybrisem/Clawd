@@ -15,3 +15,4 @@ relay/node_modules/
 relay/dist/
 relay/.wrangler/
 !art/blend/*.blend
+__pycache__/
