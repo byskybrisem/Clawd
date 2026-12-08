@@ -6,3 +6,7 @@ dist/
 *.p12
 *.mobileprovision
 *.p8
+blender-files/
+renders/
+*.blend
+*.blend1
