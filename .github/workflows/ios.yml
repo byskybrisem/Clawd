@@ -98,6 +98,12 @@ jobs:
             echo "${var%_BASE64}_NAME=$name" >> "$GITHUB_ENV"
           done
 
+      - name: Set unique build number
+        run: |
+          # Expo, app Info.plist'ine CFBundleVersion'ı düz yazar; TestFlight her yüklemede artan değer ister.
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" ios/Clawd/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" ios/Clawd/Info.plist
+
       - name: Assign app and widget profiles before archive
         run: |
           ruby -rxcodeproj <<'RUBY'
