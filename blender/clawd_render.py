@@ -21,6 +21,7 @@ ap.add_argument("--samples", type=int, default=128)
 ap.add_argument("--engine", default="CYCLES")
 ap.add_argument("--frames", type=int, default=10)
 ap.add_argument("--only-frame", type=int, default=-1)
+ap.add_argument("--transparent", action="store_true", help="şeffaf arka plan; zemin yalnızca gölge düşürür")
 ap.add_argument("--exposure", type=float, default=-0.2)
 args = ap.parse_args(argv)
 args_exposure = args.exposure
@@ -259,6 +260,8 @@ def setup_stage():
     bpy.ops.mesh.primitive_plane_add(size=600, location=(0, 0, 0.5 * U))
     fl = bpy.context.active_object
     fl.data.materials.append(M_FLOOR)
+    if args.transparent:
+        fl.is_shadow_catcher = True          # zemin görünmez, gölgesi kalır
     w = bpy.data.worlds.new("w")
     scene.world = w
     w.use_nodes = True
@@ -303,7 +306,8 @@ def configure_render():
     r.resolution_x = r.resolution_y = args.size
     r.resolution_percentage = 100
     r.image_settings.file_format = "PNG"
-    r.image_settings.color_mode = "RGB"
+    r.image_settings.color_mode = "RGBA" if args.transparent else "RGB"
+    r.film_transparent = args.transparent
     r.image_settings.compression = 100
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.exposure = args_exposure
