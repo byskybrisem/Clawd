@@ -4,14 +4,6 @@ export type DisplayMode = 'auto' | 'five' | 'week';
 export const FIVE_HOURS = 5 * 3600 * 1000;
 export const WEEK = 7 * 24 * 3600 * 1000;
 
-/** Haftalık bitiş geçmişte kaldıysa haftalık periyotla ileri taşınır (bir kez girilir, her hafta yenilenir). */
-export function rollWeekEnd(weekEnd: number | null, now = Date.now()): number | null {
-  if (!weekEnd) return null;
-  let e = weekEnd;
-  while (e <= now) e += WEEK;
-  return e;
-}
-
 /** 5 saatlik pencere: başlangıçtan 5 saat; süresi dolmuşsa null. */
 export function fiveEndFrom(fiveStart: number | null, now = Date.now()): number | null {
   if (!fiveStart) return null;

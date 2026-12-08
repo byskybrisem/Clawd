@@ -11,7 +11,6 @@ import {
   formatDateTime,
   parseDateTime,
   pickTimers,
-  rollWeekEnd,
 } from './src/limits';
 import { activitiesEnabled, configureNativeRelay, onTokens, pushTokens, upsertLiveActivity } from './src/liveActivity';
 import { fetchState, register, relayConfigured, relayParams } from './src/relay';
@@ -100,7 +99,7 @@ export default function App() {
 
   // ---- türetilmiş sayaçlar
   const fiveEnd = settings ? fiveEndFrom(settings.fiveStart, now) : null;
-  const weekEnd = settings ? rollWeekEnd(settings.weekEnd, now) : null;
+  const weekEnd = settings ? settings.weekEnd : null; // girilen değer, olduğu gibi
   const timers = settings ? pickTimers(fiveEnd, weekEnd, settings.mode, settings.weekThresholdH, now) : null;
   // Görünürlük değiştiğinde (eşik geçişi, pencere bitişi) Live Activity yeniden çizilsin
   const visibilityKey = timers ? timers.expanded.map((t) => t.kind).join(',') : '';
@@ -125,7 +124,6 @@ export default function App() {
       weekEnd: settings.weekEnd,
       mode: settings.mode,
       weekThresholdH: settings.weekThresholdH,
-      fiveStart: settings.fiveStart,
     };
     const sig = JSON.stringify(body);
     if (sig === lastReg.current) return;
@@ -188,14 +186,11 @@ export default function App() {
           <Text style={styles.row}>
             {fiveEnd ? `Kalan: ${fmtLeft(fiveEnd - now)}  (bitiş ${formatDateTime(fiveEnd)})` : 'Aktif pencere yok'}
           </Text>
-          <Pressable style={styles.smallBtn} onPress={() => update({ fiveStart: Date.now() })}>
-            <Text style={styles.smallBtnText}>Pencere şimdi başladı</Text>
-          </Pressable>
         </View>
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Haftalık limit</Text>
-          <Text style={styles.muted}>Bitiş tarih-saatini bir kez gir; her hafta kendiliğinden yenilenir.</Text>
+          <Text style={styles.muted}>Haftalık limitin bitiş tarih-saatini gir; sayaç tam bu ana kadar sayar.</Text>
           <TextInput
             value={weekInput}
             onChangeText={(v) => {
@@ -210,7 +205,12 @@ export default function App() {
             style={styles.input}
           />
           {weekInput.trim() !== '' && !weekParsed && <Text style={styles.error}>Biçim: 14.12.2026 18:00</Text>}
-          {weekEnd && <Text style={styles.row}>Kalan: {fmtLeft(weekEnd - now)}  (bitiş {formatDateTime(weekEnd)})</Text>}
+          {weekEnd && weekEnd > now && (
+            <Text style={styles.row}>Kalan: {fmtLeft(weekEnd - now)}  (bitiş {formatDateTime(weekEnd)})</Text>
+          )}
+          {weekEnd && weekEnd <= now && (
+            <Text style={styles.error}>Bu tarih geçti ({formatDateTime(weekEnd)}). Yeni haftalık bitişi gir.</Text>
+          )}
         </View>
 
         <View style={styles.card}>
@@ -287,6 +287,4 @@ const styles = StyleSheet.create({
   segBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, backgroundColor: '#222228', alignItems: 'center' },
   segOn: { backgroundColor: '#d97757' },
   segText: { color: '#fff', fontWeight: '600', fontSize: 13 },
-  smallBtn: { alignSelf: 'flex-start', backgroundColor: '#2a2a31', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10 },
-  smallBtnText: { color: '#fff', fontSize: 13, fontWeight: '600' },
 });
