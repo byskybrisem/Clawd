@@ -79,3 +79,24 @@ struct ClawdCompactImage: View {
       .animation(.spring(response: 0.4, dampingFraction: 0.55), value: state)
   }
 }
+
+/// Çalışırken compact'ta yürüme animasyonu. Live Activity animasyon oynatamadığı için hile:
+/// `ClawdWalk.ttf` yazı tipinde her rakam glifi bir yürüme karesidir; saniyede bir kendini yenileyen
+/// zamanlayıcı metninin yalnız son hanesi (tek glif genişliğine kırpılmış) görünür => 1 kare/sn, 10 kare döngü.
+/// Yazı tipi yüklenemezse sistem yazı tipiyle rakamlar görünür (bkz. README).
+struct ClawdWalkView: View {
+  var width: CGFloat = 40
+  var height: CGFloat = 34
+
+  var body: some View {
+    ZStack {
+      Text(timerInterval: Date.now...Date.now.addingTimeInterval(8 * 3600), pauseTime: nil, countsDown: false)
+        .font(.custom("ClawdWalk", fixedSize: 32))
+        .fixedSize()
+        .frame(width: width, height: height, alignment: .trailing)
+        .clipped()
+    }
+    .frame(width: width, height: height)
+    .shadow(color: clawdOrange.opacity(0.9), radius: 6)
+  }
+}

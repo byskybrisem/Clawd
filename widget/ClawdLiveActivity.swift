@@ -65,7 +65,11 @@ struct ClawdLiveActivity: Widget {
           }
         }
       } compactLeading: {
-        ClawdCompactImage(state: s.state, size: 34)
+        if s.state == "working" {
+          ClawdWalkView()
+        } else {
+          ClawdCompactImage(state: s.state, size: 34)
+        }
       } compactTrailing: {
         // Tek bilgi: çalışırken sayaç, aksi halde kısa durum kelimesi.
         if s.state == "working", let c = timers.compact {
