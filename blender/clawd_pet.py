@@ -431,14 +431,14 @@ def build(state, i, n):
     elif state == "missed":
         cl.eyes_wet()
         cl.pose(tilt=-10, squash=0.98, arms=-6)
-        b = bubble("bub", 11.5, 7.4, PROP)
-        heart("heart", 4.6, (-2.6, -1.25, 0.1), M_PINK, b)
-        text("txt", "özledim", 1.7, (2.4, -1.3, -0.2), M_INK, b)
+        b = bubble("bub", 12.6, 11.0, PROP)
+        heart("heart", 4.3, (0, -1.25, 2.2), M_PINK, b)
+        text("txt", "özledim", 3.0, (0, -1.3, -3.0), M_INK, b)
     elif state == "sad":
         cl.eyes_open(r=0.66, look=(0, -1.6))   # aşağı bakış
         cl.pose(lean=14, squash=0.95, crouch=0.8, arms=-18)
-        b = bubble("bub", 14.0, 5.4, PROP)
-        text("txt", "bir sorun var", 1.65, (0, -1.3, 0), M_RED, b)
+        b = bubble("bub", 17.6, 6.8, PROP)
+        text("txt", "bir sorun var", 2.9, (0, -1.3, 0), M_RED, b)
     elif state == "question":
         cl.eyes_open(r=0.95, look=(0, 0.2))   # sana bakar, gözler iri
         cl.pose(squash=1.03, lean=-3, arms=12)
