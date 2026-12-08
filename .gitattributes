@@ -1,0 +1,2 @@
+art/masters/*.png filter=lfs diff=lfs merge=lfs -text
+art/blend/*.blend filter=lfs diff=lfs merge=lfs -text

@@ -1,34 +1,59 @@
 import { Platform } from 'react-native';
-import * as Widget from 'react-native-widget-extension';
+import { requireOptionalNativeModule } from 'expo';
 import { STATES, ClawdState } from './states';
+import { DisplayMode } from './limits';
 
-let activityId: string | null = null;
+// widget/Module.swift
+type Native = {
+  areActivitiesEnabled(): boolean;
+  upsertActivity(json: string): Promise<string | null>;
+  endAll(): Promise<void>;
+  pushTokens(): { activity?: string; pushToStart?: string };
+  configureRelay?(url: string, key: string): void;
+  addListener(event: 'onPushToken' | 'onPushToStartToken', cb: (e: { token: string }) => void): { remove(): void };
+};
 
-const ok = () => Platform.OS === 'ios' && Widget.areActivitiesEnabled();
+const native = Platform.OS === 'ios' ? requireOptionalNativeModule<Native>('ReactNativeWidgetExtension') : null;
 
-// widget/Module.swift ile aynı sırada: state, label, resetAt (sn, 0 = yok)
-function payload(state: ClawdState, resetAt: Date | null) {
-  return [state, STATES[state].label, resetAt ? resetAt.getTime() / 1000 : 0] as const;
+export interface Content {
+  state: ClawdState;
+  fiveEnd: number | null; // epoch ms
+  weekEnd: number | null; // epoch ms
+  mode: DisplayMode;
+  weekThresholdH: number;
 }
 
-export function startLiveActivity(state: ClawdState, resetAt: Date | null): boolean {
-  if (!ok()) return false;
-  if (activityId) endLiveActivity();
-  const id = Widget.startActivity('Clawd', ...payload(state, resetAt)) as unknown as string | undefined;
-  activityId = id ?? null;
-  return activityId !== null;
+// Swift ContentState ile birebir aynı anahtarlar (saniye cinsinden zaman).
+export function toContentState(c: Content) {
+  return {
+    state: c.state,
+    label: STATES[c.state].label,
+    fiveEnd: c.fiveEnd ? c.fiveEnd / 1000 : 0,
+    weekEnd: c.weekEnd ? c.weekEnd / 1000 : 0,
+    mode: c.mode,
+    weekThresholdH: c.weekThresholdH,
+  };
 }
 
-/** Aktivite sistem tarafından kapatıldıysa false döner ve yerel kimliği temizler. */
-export async function updateLiveActivity(state: ClawdState, resetAt: Date | null): Promise<boolean> {
-  if (!activityId) return false;
-  const found = (await Widget.updateActivity(activityId, ...payload(state, resetAt))) as unknown as boolean;
-  if (!found) activityId = null;
-  return found;
+export const activitiesEnabled = () => !!native && native.areActivitiesEnabled();
+
+export async function upsertLiveActivity(c: Content): Promise<boolean> {
+  if (!native || !native.areActivitiesEnabled()) return false;
+  const id = await native.upsertActivity(JSON.stringify(toContentState(c)));
+  return !!id;
 }
 
-export function endLiveActivity() {
-  if (!activityId) return;
-  Widget.endActivity(activityId);
-  activityId = null;
+export const pushTokens = () => native?.pushTokens() ?? {};
+
+// Token'lar arka planda da (uygulama açılmadan) relay'e gidebilsin diye yerelde saklanır.
+export const configureNativeRelay = (url: string, key: string) => native?.configureRelay?.(url, key);
+
+export function onTokens(cb: () => void): () => void {
+  if (!native) return () => {};
+  const a = native.addListener('onPushToken', cb);
+  const b = native.addListener('onPushToStartToken', cb);
+  return () => {
+    a.remove();
+    b.remove();
+  };
 }

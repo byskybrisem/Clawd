@@ -1,0 +1,18 @@
+name = "clawd-relay"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+APNS_BASE = "https://api.push.apple.com"
+APNS_TOPIC = "com.byskybrisem.clawd.push-type.liveactivity"
+
+[[durable_objects.bindings]]
+name = "CLAWD"
+class_name = "ClawdState"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ClawdState"]
+
+# Gizli değerler (wrangler secret put / CI): HOOK_KEY, APP_KEY, APNS_KEY_P8, APNS_KEY_ID, APNS_TEAM_ID

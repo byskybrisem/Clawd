@@ -1,21 +1,13 @@
-export type ClawdState = 'working' | 'missed' | 'question' | 'waiting';
+// Durumlar relay'den (Claude Code hook olayları) gelir; uygulamada manuel seçim yok.
+export type ClawdState = 'working' | 'waiting' | 'sleeping' | 'missed' | 'sad' | 'question';
 
-// icon: native tarafla (widget/StateIcon) aynı anahtarlar
-export type ClawdIcon = 'clawd' | 'heart' | 'alert' | 'hourglass';
-
-export interface ClawdStateInfo {
-  key: ClawdState;
-  label: string;
-  icon: ClawdIcon;
-  color: string;
-  hint: string;
-}
-
-export const STATES: Record<ClawdState, ClawdStateInfo> = {
-  working: { key: 'working', label: 'Çalışıyor', icon: 'clawd', color: '#d97757', hint: 'Claude görev üzerinde çalışıyor' },
-  missed: { key: 'missed', label: 'Özledi', icon: 'heart', color: '#ff5fa2', hint: 'Claude seni özledi, geri dön' },
-  question: { key: 'question', label: 'Soru var', icon: 'alert', color: '#ffd60a', hint: 'Claude cevabını bekleyen bir soru sordu' },
-  waiting: { key: 'waiting', label: 'Bekliyor', icon: 'hourglass', color: '#32d2ee', hint: 'Limit yenilenmesi bekleniyor' },
+export const STATES: Record<ClawdState, { label: string; color: string; hint: string }> = {
+  working: { label: 'Çalışıyor', color: '#d97757', hint: 'Claude Code bir görev üzerinde' },
+  waiting: { label: 'Bekliyor', color: '#8cc7ff', hint: 'Uzun bir iş sürüyor, Clawd uyukluyor' },
+  sleeping: { label: 'Uyuyor', color: '#9fd1ff', hint: 'Bir süredir iş yok' },
+  missed: { label: 'Özledi', color: '#ff5fa2', hint: 'Uzun zamandır görüşmediniz' },
+  sad: { label: 'Bir sorun var', color: '#f2614f', hint: 'Claude Code bir hatayla durdu' },
+  question: { label: 'Soru var', color: '#f2a516', hint: 'İzin ya da cevap bekleniyor' },
 };
 
-export const STATE_LIST: ClawdStateInfo[] = Object.values(STATES);
+export const isState = (s: unknown): s is ClawdState => typeof s === 'string' && s in STATES;
