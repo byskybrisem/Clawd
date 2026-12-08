@@ -6,14 +6,9 @@ let activityId: string | null = null;
 
 const ok = () => Platform.OS === 'ios' && Widget.areActivitiesEnabled();
 
-// Swift tarafı (widget/Module.swift) ile aynı sırada: state, label, emoji, resetAt(sn, 0 = yok)
+// widget/Module.swift ile aynı sırada: state, label, resetAt (sn, 0 = yok)
 function payload(state: ClawdState, resetAt: Date | null) {
-  const s = STATES[state];
-  return [s.key, s.label, s.emoji, resetAt ? resetAt.getTime() / 1000 : 0] as const;
-}
-
-export function isActive() {
-  return activityId !== null;
+  return [state, STATES[state].label, resetAt ? resetAt.getTime() / 1000 : 0] as const;
 }
 
 export function startLiveActivity(state: ClawdState, resetAt: Date | null): boolean {
@@ -24,9 +19,12 @@ export function startLiveActivity(state: ClawdState, resetAt: Date | null): bool
   return activityId !== null;
 }
 
-export function updateLiveActivity(state: ClawdState, resetAt: Date | null) {
-  if (!activityId) return;
-  Widget.updateActivity(activityId, ...payload(state, resetAt));
+/** Aktivite sistem tarafından kapatıldıysa false döner ve yerel kimliği temizler. */
+export async function updateLiveActivity(state: ClawdState, resetAt: Date | null): Promise<boolean> {
+  if (!activityId) return false;
+  const found = (await Widget.updateActivity(activityId, ...payload(state, resetAt))) as unknown as boolean;
+  if (!found) activityId = null;
+  return found;
 }
 
 export function endLiveActivity() {

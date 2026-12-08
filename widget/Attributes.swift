@@ -6,13 +6,11 @@ public struct ClawdAttributes: ActivityAttributes {
   public struct ContentState: Codable, Hashable {
     public var state: String      // working | missed | question | waiting
     public var label: String      // Çalışıyor, Özledi, Soru var, Bekliyor
-    public var emoji: String
     public var resetAt: Double    // limit yenilenme zamanı (epoch sn), 0 = yok
 
-    public init(state: String, label: String, emoji: String, resetAt: Double) {
+    public init(state: String, label: String, resetAt: Double) {
       self.state = state
       self.label = label
-      self.emoji = emoji
       self.resetAt = resetAt
     }
 
