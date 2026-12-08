@@ -38,7 +38,7 @@ struct ClawdImage: View {
 func clawdShortWord(_ state: String) -> String {
   switch state {
   case "working":  return "Çalışıyor"
-  case "waiting":  return "Bekliyor"
+  case "waiting":  return "Özledi"
   case "sleeping": return "Uyuyor"
   case "missed":   return "Özledi"
   case "sad":      return "Sorun"
@@ -56,8 +56,8 @@ struct ClawdCompactImage: View {
   private var pose: (tilt: Double, dy: CGFloat, scale: CGFloat, glow: CGFloat, opacity: Double) {
     switch state {
     case "working":  return (-8, -1.5, 1.06, 6, 1.0)   // öne eğik, zıplamış, güçlü parlama
-    case "waiting":  return (4, 0, 1.0, 3, 0.95)
-    case "sleeping": return (12, 2, 0.94, 2, 0.8)      // yan yatmış, sönük
+    case "waiting":  return (4, 0, 1.0, 0, 0.95)
+    case "sleeping": return (12, 2, 0.94, 0, 0.8)      // yan yatmış, sönük
     case "missed":   return (-4, 0, 1.02, 4, 1.0)
     case "sad":      return (0, 2.5, 0.96, 3, 0.85)    // çökmüş
     case "question": return (-14, -1, 1.04, 6, 1.0)    // yana dönük, dikkat çekici
@@ -73,30 +73,9 @@ struct ClawdCompactImage: View {
       .rotationEffect(.degrees(p.tilt))
       .offset(y: p.dy)
       .opacity(p.opacity)
-      .shadow(color: c.opacity(0.9), radius: p.glow)
+      .shadow(color: p.glow > 0 ? c.opacity(0.9) : .clear, radius: p.glow)
       .id(state)
       .transition(.scale(scale: 0.6).combined(with: .opacity))
       .animation(.spring(response: 0.4, dampingFraction: 0.55), value: state)
-  }
-}
-
-/// Çalışırken compact'ta yürüme animasyonu. Live Activity animasyon oynatamadığı için hile:
-/// `ClawdWalk.ttf` yazı tipinde her rakam glifi bir yürüme karesidir; saniyede bir kendini yenileyen
-/// zamanlayıcı metninin yalnız son hanesi (tek glif genişliğine kırpılmış) görünür => 1 kare/sn, 10 kare döngü.
-/// Yazı tipi yüklenemezse sistem yazı tipiyle rakamlar görünür (bkz. README).
-struct ClawdWalkView: View {
-  var width: CGFloat = 40
-  var height: CGFloat = 34
-
-  var body: some View {
-    ZStack {
-      Text(timerInterval: Date.now...Date.now.addingTimeInterval(8 * 3600), pauseTime: nil, countsDown: false)
-        .font(.custom("ClawdWalk", fixedSize: 32))
-        .fixedSize()
-        .frame(width: width, height: height, alignment: .trailing)
-        .clipped()
-    }
-    .frame(width: width, height: height)
-    .shadow(color: clawdOrange.opacity(0.9), radius: 6)
   }
 }
