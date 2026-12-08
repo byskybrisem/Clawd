@@ -1,0 +1,16 @@
+{
+ "clawd-working-00.png": {
+  "bytes": 1592882,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 365.9,
+  "size": 1080
+ },
+ "clawd-working-01.png": {
+  "bytes": 1557759,
+  "noise_threshold": 0.004,
+  "samples_max": 512,
+  "seconds": 385.9,
+  "size": 1080
+ }
+}
