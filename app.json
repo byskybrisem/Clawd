@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Clawd",
+    "slug": "clawd",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "platforms": ["ios"],
+    "ios": {
+      "bundleIdentifier": "com.byskybrisem.clawd",
+      "supportsTablet": false,
+      "buildNumber": "1",
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "plugins": [
+      ["expo-build-properties", { "ios": { "deploymentTarget": "16.4" } }],
+      ["./plugins/withClawdWidget", { "widgetsFolder": "widget" }]
+    ]
+  }
+}
