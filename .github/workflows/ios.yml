@@ -10,13 +10,23 @@ on:
 permissions:
   contents: read
 
+env:
+  # Expo SDK 58 (expo-modules-jsi, swift-tools-version 6.2) needs Xcode 26.4+.
+  XCODE_VERSION: '26.4'
+
 jobs:
   verify-ios:
     if: github.event_name == 'pull_request'
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app"
+          xcodebuild -version
+          swift --version
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -33,15 +43,20 @@ jobs:
 
   testflight:
     if: github.event_name != 'pull_request'
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       BUNDLE_ID: com.byskybrisem.clawd
       WIDGET_BUNDLE_ID: com.byskybrisem.clawd.ClawdWidgets
-      KEYCHAIN_PW: ${{ github.run_id }}-ci
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app"
+          xcodebuild -version
+          swift --version
 
       - uses: actions/setup-node@v4
         with:
@@ -63,6 +78,9 @@ jobs:
           for var in APPLE_TEAM_ID CERT_P12_BASE64 CERT_PASSWORD APP_PROFILE_BASE64 WIDGET_PROFILE_BASE64; do
             if [[ -z "${!var}" ]]; then echo "::error::$var is missing"; exit 1; fi
           done
+          KEYCHAIN_PW=$(openssl rand -hex 24)
+          echo "::add-mask::$KEYCHAIN_PW"
+          echo "KEYCHAIN_PW=$KEYCHAIN_PW" >> "$GITHUB_ENV"
           security create-keychain -p "$KEYCHAIN_PW" build.keychain
           security set-keychain-settings -lut 21600 build.keychain
           security unlock-keychain -p "$KEYCHAIN_PW" build.keychain
@@ -139,5 +157,14 @@ jobs:
         run: |
           mkdir -p ~/.appstoreconnect/private_keys
           echo "$ASC_KEY_P8_BASE64" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
-          xcrun altool --upload-app --type ios -f "$RUNNER_TEMP"/out/*.ipa \
-            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          # İçeriği yazdırmadan biçim kontrolü (yanlış kodlanmış secret'ı erken yakala)
+          if ! head -n1 ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8 | grep -q -- '-----BEGIN PRIVATE KEY-----'; then
+            echo "::error::ASC_KEY_P8_BASE64 geçerli bir .p8 anahtarına çözülmüyor (base64 -i AuthKey_XXXX.p8 çıktısı olmalı)"; exit 1
+          fi
+          # Apple geçici 429 (too many requests) dönebilir; azalan hızla 3 kez dene
+          for attempt in 1 2 3; do
+            if xcrun altool --upload-app --type ios -f "$RUNNER_TEMP"/out/*.ipa \
+                 --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"; then exit 0; fi
+            echo "Yükleme denemesi $attempt başarısız"; sleep $((attempt * 90))
+          done
+          exit 1
